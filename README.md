@@ -1,69 +1,111 @@
 # rbxstack
 
-20 agent skills for Roblox development. Start a game, build features in isolated worktrees, playtest in Studio, and review changes with screenshots.
+[![CI](https://github.com/awabelmahi/rbxstack/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/awabelmahi/rbxstack/actions/workflows/check.yml)
+[![20 skills](https://img.shields.io/badge/skills-20-2563eb)](#skills)
+![Roblox](https://img.shields.io/badge/Roblox-111827?logo=roblox&logoColor=white)
+![Luau](https://img.shields.io/badge/Luau-0369a1?logo=luau&logoColor=white)
 
-## Install
+**Agent skills for Roblox development.** Start a game from a playable template, build features in Luau, test them in Roblox Studio, and review changes with side-by-side screenshots.
+
+## Installation
+
+Run this command with Node.js installed, then choose your agent and the skills you want.
 
 ```sh
 npx skills add awabelmahi/rbxstack
 ```
 
-Choose your coding agent and select all skills. The Studio runner, game template, Blender scripts and comparison tools come with the skills. No separate clone or environment variable is required.
+The [Skills CLI](https://github.com/vercel-labs/skills) supports Codex, Claude Code, Cursor, and other compatible agents. The skills include their scripts and templates. For a new game, select both `new-game` and `studio`.
 
-Want just the Studio workflow? Run `npx skills add awabelmahi/rbxstack --skill studio`.
+To install just the Studio runner and project template, use
 
-## Try it
+```sh
+npx skills add awabelmahi/rbxstack --skill studio
+```
 
-**Starting a game**
+## Quick start
 
-> Use new-game to make a checkpoint racer called Beacon Circuit. Build the starter and open it in Studio.
+Try one of these prompts in your coding agent. The examples use Codex’s `$skill` syntax. You can also ask your agent to use a skill by name.
 
-**Already have a game?**
-
-> Use studio to set up this project without replacing my source. Open the latest build and reuse it when I ask again.
-
-**Shipping a feature**
-
-> Use new-feature to add a lap timer. Capture the same scene before and after, test two players, and have a second agent review the build.
+| Goal | Prompt |
+| --- | --- |
+| Start a game | `$new-game Create a multiplayer checkpoint racer. Build the starter and open it in Studio.` |
+| Open an existing game | `$studio Set up this project and open the latest build without replacing my source files.` |
+| Add a feature | `$new-feature Add a personal best lap time. Test two players and request independent review.` |
+| Create an asset | `$blender Model a low-poly food truck, render three angles, and export a static GLB.` |
+| Compare a change | `$before-and-after Compare the old and new lap timer at the same viewport size.` |
 
 ## Skills
 
+### Development
+
 | Skill | What it does |
 | --- | --- |
-| [new-game](new-game/SKILL.md) | Start with a playable Rojo game, tests and GitHub workflows |
-| [new-feature](new-feature/SKILL.md) | Turn a request into an isolated change with acceptance tests |
-| [orchestrate](orchestrate/SKILL.md) | Divide work among specialists and integrate their changes |
-| [studio](studio/SKILL.md) | Open the latest build or run one automated scenario at a time |
-| [before-and-after](before-and-after/SKILL.md) | Compare Studio captures or Blender renders with Vercel’s image table |
-| [evidence-driven-testing](evidence-driven-testing/SKILL.md) | Reproduce a gameplay issue and record the result |
-| [review](review/SKILL.md) | Get an independent assessment of the exact commit and recheck fixes |
-| [unslop](unslop/SKILL.md) | Find rough edges in gameplay, art and interface details |
-| [blender](blender/SKILL.md) | Render review angles and export a checked static GLB |
-| [assets](assets/SKILL.md) | Track sources, import settings and asset quality |
-| [animation](animation/SKILL.md) | Plan rigs, transitions and motion tests |
-| [roblox-ui](roblox-ui/SKILL.md) | Check interface layouts and input across devices |
-| [audio](audio/SKILL.md) | Prepare cues and verify playback |
-| [code-structure](code-structure/SKILL.md) | Separate game rules, server authority and client presentation |
-| [monetization](monetization/SKILL.md) | Design purchases and test grants with isolated fixtures |
-| [optimize](optimize/SKILL.md) | Measure performance and verify improvements |
-| [ship](ship/SKILL.md) | Match the reviewed build to GitHub CI and hand it over |
-| [publish](publish/SKILL.md) | Verify an authorized private deployment with a rollback copy |
-| [resume](resume/SKILL.md) | Recover the current assignment from GitHub and local work |
-| [doctor](doctor/SKILL.md) | Diagnose tooling and Studio workspace conflicts |
+| [new-game](new-game/SKILL.md) | Scaffold a Rojo game with a playable starter, tests, and GitHub workflows |
+| [new-feature](new-feature/SKILL.md) | Isolate a change in a Git worktree and define how to verify it |
+| [orchestrate](orchestrate/SKILL.md) | Assign specialist agents distinct responsibilities and integrate their work |
+| [code-structure](code-structure/SKILL.md) | Separate game rules, server authority, and client presentation |
+| [resume](resume/SKILL.md) | Recover unfinished work from Git branches and GitHub issues |
+| [doctor](doctor/SKILL.md) | Diagnose missing tools and Studio workspace conflicts |
 
-## A cleaner Studio home
+### Creative production
 
-Each game reuses two paths across branches. For Beacon Circuit, you play **Beacon Circuit - Playtest** while agents test **Beacon Circuit - QA**. Logs, screenshots and reports stay in a separate folder. The runner leaves open or edited files alone. It never clears your existing history.
+| Skill | What it does |
+| --- | --- |
+| [blender](blender/SKILL.md) | Render multiple views and validate static GLB exports |
+| [assets](assets/SKILL.md) | Track sources and check scale, materials, and imports |
+| [animation](animation/SKILL.md) | Plan rigs and test movement transitions |
+| [roblox-ui](roblox-ui/SKILL.md) | Design layouts for touch, keyboard, and gamepad |
+| [audio](audio/SKILL.md) | Prepare sound cues and verify playback in game |
+| [monetization](monetization/SKILL.md) | Implement purchases and test entitlements with isolated fixtures |
 
-## What you need
+### Testing and quality
 
-Install tools as you need them. Ask your agent to run **doctor** to check your setup.
+| Skill | What it does |
+| --- | --- |
+| [studio](studio/SKILL.md) | Reuse separate playtest and automated QA files across branches |
+| [before-and-after](before-and-after/SKILL.md) | Generate a Markdown comparison with Vercel’s CLI or a side-by-side PNG offline |
+| [evidence-driven-testing](evidence-driven-testing/SKILL.md) | Reproduce gameplay issues and record what actually happened |
+| [review](review/SKILL.md) | Have an independent reviewer check the exact commit and verify fixes |
+| [unslop](unslop/SKILL.md) | Find and fix awkward controls, inconsistent visuals, and unfinished interactions |
+| [optimize](optimize/SKILL.md) | Profile bottlenecks and measure improvements under matching conditions |
 
-- **Skills** use Node.js and the [Skills CLI](https://github.com/vercel-labs/skills) for installation. Independent review depends on an agent host that supports delegation or a separate reviewer.
-- **Game builds** use Python 3.11+ and [Rokit](https://github.com/rojo-rbx/rokit). Python 3.10 needs tomli. Live automation uses signed-in Windows Studio, psutil and pywin32.
-- **Visual comparisons** use the [Vercel](https://github.com/vercel-labs/before-and-after) image-pair CLI locally. The pinned CLI is deprecated. FFmpeg supports offline comparisons. Screenshots stay local unless you explicitly approve sharing them.
-- **3D export** uses Blender 4.5 LTS. The art, animation and audio skills include hands-on guidance for production work.
+### Delivery
 
-Installing skills never publishes a game. [Private deployment](studio/templates/project/DEPLOY.md) is disabled by default.
+| Skill | What it does |
+| --- | --- |
+| [ship](ship/SKILL.md) | Match the reviewed build to GitHub CI and integrate the tested revision |
+| [publish](publish/SKILL.md) | Back up a private place and verify an authorized Roblox deployment |
 
-Inspired by [rstack](https://github.com/michaelshimeles/rstack).
+## Workflow
+
+```mermaid
+flowchart LR
+    A[Plan] --> B[Build]
+    B --> C[Playtest]
+    C --> D[Review]
+    D -->|Changes requested| B
+    D -->|Approved| E[Ship to GitHub]
+    E -.->|If authorized| F[Publish privately]
+```
+
+For a visual change, capture the original scene before editing. Repeat the same interaction after the build, then give the reviewer both captures, the test results, and the commit to inspect. Independent review requires an agent that can delegate or a separate reviewer.
+
+Shipping to GitHub leaves the Roblox experience unchanged. [Private deployment](studio/templates/project/DEPLOY.md) is disabled by default and requires explicit authorization.
+
+## Toolchain
+
+Ask your agent to run `doctor` to check which tools you need for your task.
+
+| Task | Tools |
+| --- | --- |
+| Build a game | Python 3.11+ and [Rokit](https://github.com/rojo-rbx/rokit) for pinned tools including Rojo and Wally |
+| Check Luau code | StyLua, Selene, Luau LSP, and Lune |
+| Automate playtests | Windows, a signed-in Roblox Studio session, psutil, and pywin32 |
+| Produce 3D assets | Blender 4.5 LTS and Python |
+| Compare screenshots | Vercel Before and After, or FFmpeg and ffprobe for offline PNGs |
+| Build and deliver | GitHub Actions and optional Roblox Open Cloud access |
+
+## Contributing
+
+[Open an issue](https://github.com/awabelmahi/rbxstack/issues/new) to propose a skill or report a problem. For a pull request, follow the [contribution guide](AGENTS.md) and include a concrete example that demonstrates the change.
