@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+/build/
+/artifacts/
+*.rbxl
+*.rbxlx
+*.blend1
