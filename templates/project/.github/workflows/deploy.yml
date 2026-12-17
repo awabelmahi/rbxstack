@@ -1,0 +1,57 @@
+name: Private deployment
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful CI run on the reviewed main SHA
+        required: true
+        type: string
+      sha256:
+        description: Reviewed game.rbxl SHA-256
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+  deployments: write
+concurrency: private-roblox
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_PRIVATE_DEPLOY == 'true' && github.event.repository.private
+    runs-on: ubuntu-latest
+    environment: roblox-private
+    env:
+      ROBLOX_UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
+      ROBLOX_PLACE_ID: ${{ vars.ROBLOX_PLACE_ID }}
+      EXPECTED: ${{ inputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check source run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" | jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .head_branch == "main" and .conclusion == "success" and .event == "push" and .path == ".github/workflows/ci.yml"'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          name: place-${{ github.sha }}
+          path: candidate
+      - run: |
+          [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          echo "$EXPECTED  candidate/game.rbxl" | sha256sum -c -
+      - run: python scripts/private_publish.py backup rollback
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rollback-${{ github.run_id }}-${{ github.run_attempt }}
+          path: rollback/
+          if-no-files-found: error
+      - run: python scripts/private_publish.py publish rollback --artifact candidate/game.rbxl --sha256 "$EXPECTED"
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}

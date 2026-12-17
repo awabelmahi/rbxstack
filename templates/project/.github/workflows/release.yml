@@ -1,0 +1,22 @@
+name: Prepare draft release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+  draft:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: place-${{ github.sha }}
+      - run: sha256sum -c SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" game.rbxl SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,12 @@
+/build/
+/Packages/
+/ServerPackages/
+/sourcemap.json
+*.rbxl
+*.rbxlx
+*.lock.tmp
+*.rbxl.lock
+__pycache__/
+.env
+.env.*
+*.local.toml

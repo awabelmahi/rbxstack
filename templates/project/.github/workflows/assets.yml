@@ -1,0 +1,15 @@
+name: Validate asset register
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['assets/**', 'scripts/check.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check.py --assets-only

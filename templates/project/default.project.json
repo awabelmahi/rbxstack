@@ -1,0 +1,65 @@
+{
+  "name": "Beacon Circuit",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "Arena": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            96,
+            2,
+            96
+          ],
+          "Position": [
+            0,
+            -1,
+            0
+          ],
+          "Color": [
+            0.09,
+            0.14,
+            0.24
+          ]
+        }
+      },
+      "Start": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            9,
+            1,
+            9
+          ],
+          "Position": [
+            0,
+            0.5,
+            0
+          ],
+          "Neutral": true,
+          "Duration": 0
+        }
+      }
+    },
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Game": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Game": {
+          "$path": "src/client"
+        }
+      }
+    }
+  }
+}
