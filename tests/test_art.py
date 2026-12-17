@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.blender.inspect_glb import inspect_glb
+from blender.scripts.inspect_glb import inspect_glb
 
 
 class ArtTests(unittest.TestCase):

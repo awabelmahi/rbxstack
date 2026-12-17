@@ -1,12 +1,25 @@
 ---
 name: before-and-after
-description: Compare a Roblox visual change using matching real Studio captures or Blender renders. Use for art, environment, UI, animation and camera changes.
+description: Compare matching Studio captures or Blender renders using Vercel before-and-after, prepare a PR image table or make a local side-by-side PNG.
 ---
 
-Before editing, specify what should change and what should remain fixed. Record both revisions, build hashes, scene, seed, device, camera transform, field of view, lighting, viewport, avatar and event time. Lock all except the variable under review. If the change already exists, reproduce the base from a clean isolated checkout. Never reset the owner's work to obtain a baseline.
+## Match the scene
 
-For startup changes run the same `python STACK/tools/studio/run.py qa PLACE --capture` against each local build. STACK is the toolkit checkout. Verify the camera and content visually. Startup timing is approximate and Studio's temporary capture storage varies across releases. If frames are missing or mismatched, use an explicit manual Studio capture at the same event. For later events use the project's capture fixture or a manual capture directly. Keep Blender renders and Studio evidence separate.
+Record the intended change, revisions, build hashes, scene, seed, device, camera, field of view, lighting, avatar and event time. Match everything except the variable under review. Reuse good baseline evidence. Recover a missing baseline from a separate checkout without disturbing current work. Label genuinely new surfaces after-only if no comparable prior view exists.
 
-With FFmpeg and ffprobe on PATH run `python STACK/tools/capture/compare.py before.png after.png comparison.png`. It requires equal dimensions and writes the baseline on the left. Keep the originals. For motion, align recordings on the same input and compare anticipation, contact and recovery frames. Do not infer performance from screenshots.
+Use the installed studio skill and its bundled runner for repeated sequential QA captures from each game checkout. Use the same project configuration and file format. Pair PNGs under the persistent workspace's `.rbxstack/captures` by report ID and source hash. Inspect framing and timing before comparing. Use a scenario-specific capture or manual Studio screenshot if startup frames miss the event. Keep Blender and Studio evidence separate.
 
-Inspect the pair yourself. State the improvement, unintended changes and remaining uncertainty. For a new surface without a baseline, show the prior entry point or label the result after-only. Keep raw captures private unless sharing was authorized.
+## Generate the comparison
+
+Resolve SKILL to this installed skill directory. Use a fresh local folder outside version control. The following command produces before.png, after.png and comparison.md with portable relative links.
+
+```sh
+python "SKILL/scripts/pair.py" before.png after.png evidence/pair-01
+```
+
+This runs `npx --yes @vercel/before-and-after@0.0.4 before.png after.png --markdown` inside the new directory, following rstack's image-pair workflow. Vercel deprecated this CLI in favor of its own agent skill. The pinned CLI's local image mode generates a table without uploading. Node.js and npm access are needed on first use. Never substitute URLs into this command because its URL mode can upload captures.
+
+- Add `--side-by-side` for a joined comparison.png with the baseline on the left. Use `--offline` to skip npm and generate only the images. Both require FFmpeg and ffprobe.
+- For a PR, use `--links BEFORE_HTTPS_URL AFTER_HTTPS_URL` with existing approved image links. This substitutes both links locally. Inspect comparison.md and append it to the PR only when authorized. Relative files will not render on a remote PR. Never publish private screenshots, use a public upload service or include signed links without explicit destination-specific approval.
+
+Inspect the pair and report intended improvements, regressions and unknowns. For motion, align recordings to the same input and compare anticipation, contact and recovery. Still images do not establish frame rate.

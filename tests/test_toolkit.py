@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import rbxstack as kit
-from templates.project.scripts import private_publish as cloud
+from studio.templates.project.scripts import private_publish as cloud
 
 
 class Toolkit(unittest.TestCase):
@@ -21,7 +21,9 @@ class Toolkit(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             game = root / "My Game"
-            kit.scaffold(game)
+            with patch.dict("os.environ", {"RBXSTACK_ROOT": str(root / "workspaces")}):
+                kit.scaffold(game)
+                self.assertTrue(kit.load(game).meta.is_dir())
             self.assertEqual(json.loads((game / "default.project.json").read_text())["name"], "My Game")
             self.assertTrue((game / ".github/workflows/deploy.yml").is_file())
             with self.assertRaises(ValueError):

@@ -3,9 +3,11 @@ name: evidence-driven-testing
 description: Verify Roblox behavior against observable acceptance criteria and prepare reproducible evidence for independent review.
 ---
 
+Locate the installed sibling studio skill via its SKILL.md. Use its absolute directory for <studio> or STACK. If missing, install it with npx skills add awabelmahi/rbxstack --skill studio.
+
 Write a case for each changed player action. Record setup, input, expected observable outcome, failure condition and evidence source. Include one adjacent regression and at least one negative path. Use deterministic offline tests for pure calculations and Studio for runtime claims. No real purchases or production save mutations.
 
-From the game checkout run `python STACK/tools/studio/run.py qa PLACE --scenario CASE.luau --timeout 180` using the toolkit checkout for STACK and a local build for PLACE. Each case is a trusted Luau server function body. Use assertions, including after asynchronous events. For example, with `--clients 2` verify both players arrive:
+From the game checkout run `python STACK/scripts/run.py qa PLACE --scenario CASE.luau --timeout 180` using the installed studio skill directory for STACK and a local build for PLACE. Reuse the project QA slot for every case and wait for the previous process to exit. Record the specific .rbxstack report and capture paths with the tested hash. The QA place itself can change on the next run. Each case is a trusted Luau server function body. Use assertions, including after asynchronous events. For example, with `--clients 2` verify both players arrive:
 
 ```luau
 local players = game:GetService("Players")

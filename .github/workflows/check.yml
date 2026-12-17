@@ -11,7 +11,19 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
-      - run: python3 rbxstack.py new "$RUNNER_TEMP/starter"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install skills and build from the installed bundle
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          npx --yes skills@1.11.0 add "$GITHUB_WORKSPACE" -a codex -y
+          test "$(find .agents/skills -name SKILL.md | wc -l)" -eq 20
+          python3 .agents/skills/studio/rbxstack.py new "$RUNNER_TEMP/starter"
+          test -f "$RUNNER_TEMP/starter/.github/workflows/ci.yml"
+          test -f .agents/skills/blender/scripts/export.py
+          test -f .agents/skills/before-and-after/scripts/pair.py
       - name: Install pinned tools
         working-directory: ${{ runner.temp }}/starter
         env:

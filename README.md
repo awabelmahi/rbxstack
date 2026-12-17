@@ -1,52 +1,69 @@
 # rbxstack
 
-Build a Roblox game from a playable starter, give agents focused production skills, and require evidence before shipping. Inspired by [rstack](https://github.com/michaelshimeles/rstack). These workflows are written for Roblox. No external AI review service is required.
+20 agent skills for Roblox development. Start a game, build features in isolated worktrees, playtest in Studio, and review changes with screenshots.
 
-## First game
+## Install
 
-Clone this private repo with an authenticated GitHub account. Use Python 3.10+ and [Rokit](https://github.com/rojo-rbx/rokit). From PowerShell in the checkout:
-
-```powershell
-$env:RBXSTACK_HOME = (Get-Location).Path
-python rbxstack.py list
-python rbxstack.py new ../BeaconDemo --name "Beacon Demo"
-Set-Location ../BeaconDemo
-rokit install
-python scripts/check.py
-python "$env:RBXSTACK_HOME/tools/studio/run.py" preview build/game.rbxl
+```sh
+npx skills add awabelmahi/rbxstack
 ```
 
-The starter is an ordered checkpoint game. Step on 2 first and confirm it is ignored. Complete 1, 2, 3 for a lap. See the [starter guide](templates/project/README.md). Creating a folder makes no Git, GitHub or Roblox changes outside that folder.
+Choose your coding agent and select all skills. The Studio runner, game template, Blender scripts and comparison tools come with the skills. No separate clone or environment variable is required.
 
-## Install skills
+Want just the Studio workflow? Run `npx skills add awabelmahi/rbxstack --skill studio`.
 
-From the toolkit root, choose an agent's skill directory. This example scopes the install to one project.
+## Try it
 
-```powershell
-python rbxstack.py install ../BeaconDemo/.agents/skills
-python rbxstack.py doctor
-```
+**Starting a game**
 
-Append names such as `review studio` for a subset. Existing skill names stop installation. Keep the checkout available at RBXSTACK_HOME for tools. For a host without SKILL.md discovery, point the agent at the relevant files below. Native delegation and automatic skill routing depend on the host. The installer copies instructions, never edits host settings and never starts background agents. Pin a toolkit commit for repeatable projects.
+> Use new-game to make a checkpoint racer called Beacon Circuit. Build the starter and open it in Studio.
 
-## Pick a workflow
+**Already have a game?**
 
-| Intent | Skills |
-|---|---|
-| Set up or recover | [new-game](new-game/SKILL.md), [doctor](doctor/SKILL.md), [resume](resume/SKILL.md) |
-| Build a feature | [new-feature](new-feature/SKILL.md), [orchestrate](orchestrate/SKILL.md), [code-structure](code-structure/SKILL.md) |
-| Produce art and sound | [blender](blender/SKILL.md), [assets](assets/SKILL.md), [animation](animation/SKILL.md), [audio](audio/SKILL.md) |
-| Shape the player experience | [roblox-ui](roblox-ui/SKILL.md), [monetization](monetization/SKILL.md), [unslop](unslop/SKILL.md), [optimize](optimize/SKILL.md) |
-| Prove the change | [studio](studio/SKILL.md), [before-and-after](before-and-after/SKILL.md), [evidence-driven-testing](evidence-driven-testing/SKILL.md) |
-| Review and deliver | [review](review/SKILL.md), [ship](ship/SKILL.md), [publish](publish/SKILL.md) |
+> Use studio to set up this project without replacing my source. Open the latest build and reuse it when I ask again.
 
-Ask the lead to “Use new-feature to add a fastest lap timer, verify two players independently, and get independent review.” Agree on the issue, test the baseline, isolate work, build, replay the same scenario and have a fresh agent review the exact commit. The lead resolves findings and obtains a new pass after any change. GitHub Issues owns progress.
+**Shipping a feature**
 
-Run `python <toolkit>/rbxstack.py review <external-record.json> --author <agent-id>` in the clean game checkout. The [review record](review/SKILL.md) checks the SHA, decision, distinct names and passing evidence fields. It cannot authenticate a reviewer or determine whether evidence is truthful. The lead checks that independently. CI does not start a model or enforce branch protection.
+> Use new-feature to add a lap timer. Capture the same scene before and after, test two players, and have a second agent review the build.
 
-## What runs locally
+## Skills
 
-- Windows Studio automation requires signed-in Studio and pywin32. Use `python -m pip install pywin32` in your chosen Python environment. Automated sessions use an exclusive lock and disposable process tree. Personal previews stay open. No memory polling. Screenshot collection is best effort and fails the evidence gate if requested frames are missing.
-- FFmpeg and ffprobe compare equally sized captures. Blender 4.5 LTS exports static GLB files, review renders and geometry reports. See [the sample command](blender/SKILL.md). Rigging, animation, audio production, UI and economy work are guided procedures, not automatic generators.
-- The [starter workflows](templates/project/.github/workflows) check pull requests, create downloadable builds, prepare draft releases and support explicitly enabled private delivery. Follow [private deployment setup](templates/project/DEPLOY.md) before enabling anything. No key is needed to build or test.
-- Run `python -m unittest discover -s tests -v` here. Deployment tests use a simulated transport. Hosted Studio play, device performance and live commerce require separate evidence.
+| Skill | What it does |
+| --- | --- |
+| [new-game](new-game/SKILL.md) | Start with a playable Rojo game, tests and GitHub workflows |
+| [new-feature](new-feature/SKILL.md) | Turn a request into an isolated change with acceptance tests |
+| [orchestrate](orchestrate/SKILL.md) | Divide work among specialists and integrate their changes |
+| [studio](studio/SKILL.md) | Open the latest build or run one automated scenario at a time |
+| [before-and-after](before-and-after/SKILL.md) | Compare Studio captures or Blender renders with Vercel’s image table |
+| [evidence-driven-testing](evidence-driven-testing/SKILL.md) | Reproduce a gameplay issue and record the result |
+| [review](review/SKILL.md) | Get an independent assessment of the exact commit and recheck fixes |
+| [unslop](unslop/SKILL.md) | Find rough edges in gameplay, art and interface details |
+| [blender](blender/SKILL.md) | Render review angles and export a checked static GLB |
+| [assets](assets/SKILL.md) | Track sources, import settings and asset quality |
+| [animation](animation/SKILL.md) | Plan rigs, transitions and motion tests |
+| [roblox-ui](roblox-ui/SKILL.md) | Check interface layouts and input across devices |
+| [audio](audio/SKILL.md) | Prepare cues and verify playback |
+| [code-structure](code-structure/SKILL.md) | Separate game rules, server authority and client presentation |
+| [monetization](monetization/SKILL.md) | Design purchases and test grants with isolated fixtures |
+| [optimize](optimize/SKILL.md) | Measure performance and verify improvements |
+| [ship](ship/SKILL.md) | Match the reviewed build to GitHub CI and hand it over |
+| [publish](publish/SKILL.md) | Verify an authorized private deployment with a rollback copy |
+| [resume](resume/SKILL.md) | Recover the current assignment from GitHub and local work |
+| [doctor](doctor/SKILL.md) | Diagnose tooling and Studio workspace conflicts |
+
+## A cleaner Studio home
+
+Each game reuses two paths across branches. For Beacon Circuit, you play **Beacon Circuit - Playtest** while agents test **Beacon Circuit - QA**. Logs, screenshots and reports stay in a separate folder. The runner leaves open or edited files alone. It never clears your existing history.
+
+## What you need
+
+Install tools as you need them. Ask your agent to run **doctor** to check your setup.
+
+- **Skills** use Node.js and the [Skills CLI](https://github.com/vercel-labs/skills) for installation. Independent review depends on an agent host that supports delegation or a separate reviewer.
+- **Game builds** use Python 3.11+ and [Rokit](https://github.com/rojo-rbx/rokit). Python 3.10 needs tomli. Live automation uses signed-in Windows Studio, psutil and pywin32.
+- **Visual comparisons** use the [Vercel](https://github.com/vercel-labs/before-and-after) image-pair CLI locally. The pinned CLI is deprecated. FFmpeg supports offline comparisons. Screenshots stay local unless you explicitly approve sharing them.
+- **3D export** uses Blender 4.5 LTS. The art, animation and audio skills include hands-on guidance for production work.
+
+Installing skills never publishes a game. [Private deployment](studio/templates/project/DEPLOY.md) is disabled by default.
+
+Inspired by [rstack](https://github.com/michaelshimeles/rstack).

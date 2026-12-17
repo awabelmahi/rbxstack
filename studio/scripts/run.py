@@ -5,11 +5,15 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
-import subprocess
-import tempfile
+import sys
 import time
+import uuid
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from studio.scripts import cleanup, state, workspace
+from studio.scripts.sessions import locked
 
 
 def driver(source, clients=1, capture=False):
@@ -19,7 +23,8 @@ def driver(source, clients=1, capture=False):
     screenshot = """
 local shot = Instance.new("LocalScript")
 shot.Source = [====[
-task.wait(2)
+if not game:IsLoaded() then game.Loaded:Wait() end
+task.wait(5)
 game:GetService("CaptureService"):CaptureScreenshot(function() end)
 ]====]
 shot.Parent = game:GetService("StarterPlayer").StarterPlayerScripts
@@ -37,6 +42,8 @@ local success, message = pcall(scenario)
 game:GetService("StudioTestService"):EndTest(if success then "PASS" else "FAIL " .. tostring(message))
 ]====]
 fixture.Parent = game:GetService("ServerScriptService")
+-- Let the local DataModel finish initializing before entering Play mode.
+task.wait(4)
 local result = tests:{play}
 print("RBXSTACK " .. tostring(result))
 """
@@ -68,7 +75,6 @@ def main():
     parser.add_argument("--timeout", type=int, default=120)
     parser.add_argument("--clients", type=int, choices=range(1, 9), default=1)
     parser.add_argument("--capture", action="store_true", help="Require a single-player PNG")
-    parser.add_argument("--out", type=Path, default=Path("build/studio"))
     args = parser.parse_args()
     if args.timeout <= 0 or args.place.suffix.lower() not in (".rbxl", ".rbxlx"):
         parser.error("Expected a positive timeout and .rbxl or .rbxlx")
@@ -81,15 +87,32 @@ def main():
               key=lambda p: p.stat().st_mtime, default=None)
     if not exe:
         parser.error("Install Roblox Studio for this Windows account")
-    args.out.mkdir(parents=True, exist_ok=True)
-    dest = Path(tempfile.mkdtemp(prefix=time.strftime("%Y%m%d-%H%M%S-"), dir=args.out)).resolve()
-    place = dest / ("Preview" + args.place.suffix)
-    shutil.copyfile(args.place, place)
-    print(dest, flush=True)
+    ws = workspace.load(Path.cwd())
     if args.mode == "preview":
-        subprocess.Popen([str(exe), str(place)])
+        state.prepare(ws, "preview", args.place, exe)
         return
-    from lifetime import session
+    with locked(ws.meta / "qa.lock"):
+        place = state.prepare(ws, "qa", args.place, exe)
+        run_id = uuid.uuid4().hex
+        dest = ws.meta / "reports" / run_id
+        dest.mkdir()
+        print(dest, flush=True)
+        log = ws.meta / "logs" / (run_id + ".log")
+        captures = ws.meta / "captures" / run_id
+        if args.capture:
+            captures.mkdir()
+        try:
+            qa(args, local, exe, place, dest, log, captures)
+        except Exception as exc:
+            (dest / "error.txt").write_text(str(exc), encoding="utf8")
+            cleanup.record(ws, run_id, False)
+            raise
+        cleanup.record(ws, run_id, True)
+        print("Studio QA passed and cleanup verified")
+
+
+def qa(args, local, exe, place, dest, log, captures):
+    from studio.scripts.lifetime import session
     import win32event
     import win32process
     scenario = args.scenario.read_text(encoding="utf-8-sig") if args.scenario else """
@@ -97,9 +120,9 @@ assert(game:GetService("RunService"):IsRunning())
 local players = game:GetService("Players")
 local player = players:GetPlayers()[1] or players.PlayerAdded:Wait()
 assert(player.Character or player.CharacterAdded:Wait())
-task.wait(6)
+task.wait(10)
 """
-    script, log = dest / "run.luau", dest / "studio.log"
+    script = dest / "run.luau"
     script.write_text(driver(scenario, args.clients, args.capture), encoding="utf-8")
     argv = [str(exe), "--task", "RunScript", "--localPlaceFile", str(place),
             "--runScriptFile", str(script), "--outputFile", str(log), "--quitAfterExecution"]
@@ -109,7 +132,7 @@ task.wait(6)
         while True:
             exited = win32event.WaitForSingleObject(proc, 200) == 0
             if args.capture:
-                frames(local / "tmp-capture-storage", pid, start, dest)
+                frames(local / "tmp-capture-storage", pid, start, captures)
             if exited:
                 break
             if time.monotonic() >= deadline:
@@ -117,13 +140,15 @@ task.wait(6)
         code = win32process.GetExitCodeProcess(proc)
     ok = passed(log.read_text(encoding="utf-8-sig", errors="replace") if log.exists() else "", code)
     result = {"studio": exe.parent.name, "pid": pid, "clients": args.clients, "exit": code,
-              "passed": ok and (not args.capture or any(dest.glob("*.png"))),
+              "passed": ok and (not args.capture or any(captures.glob("*.png"))),
               "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (place, script)}}
     (dest / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     if not result["passed"]:
-        raise SystemExit(f"Missing evidence or failed test. Inspect {dest}")
-    print("Studio QA passed and cleanup verified")
+        raise RuntimeError(f"Missing evidence or failed test. Inspect {dest}")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, RuntimeError) as error:
+        sys.exit(str(error))

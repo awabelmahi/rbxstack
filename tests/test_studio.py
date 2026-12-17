@@ -7,8 +7,10 @@ import sys
 import tempfile
 import unittest
 
-from tools.capture.compare import compare, dimensions
-from tools.studio.run import driver, frames, passed
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "before-and-after/scripts"))
+from compare import compare, dimensions
+sys.path.pop(0)
+from studio.scripts.run import driver, frames, passed
 
 
 class StudioTests(unittest.TestCase):
@@ -47,7 +49,7 @@ class StudioTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "nt" and importlib.util.find_spec("win32job"), "requires pywin32")
     def test_disposable_job(self):
-        from tools.studio.lifetime import session
+        from studio.scripts.lifetime import session
         import win32event
         import win32api
         import win32con
